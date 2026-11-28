@@ -1,4 +1,4 @@
-import {collectLifestyle} from './lifestyle';
+import {collectLifestyle,lifestyleStorefront} from './lifestyle';
 import type { Offer } from './types';
 export const sources = [
  {id:'amphibian',name:'Amphibian King',url:'https://www.amphibianking.ie',adapter:'shopify',collections:['mens-running-shoes','womens-running-shoes'],sizeSystem:'UK'},
@@ -7,7 +7,7 @@ export const sources = [
  {id:'misterrunning',name:'MisterRunning',url:'https://www.misterrunning.com/en/',adapter:'catalogue',collections:[],sizeSystem:'unknown'},
  {id:'21run',name:'21RUN',url:'https://21run.com/eu/',adapter:'twentyone',collections:[],sizeSystem:'unknown'},
  {id:'warehouse',name:'Running Warehouse Europe',url:'https://www.runningwarehouse.eu',adapter:'catalogue',collections:[],sizeSystem:'unknown'},
- {id:'lifestyle',name:'Life Style Sports',url:'https://www.lifestylesports.com',adapter:'lifestyle',collections:[],sizeSystem:'unknown'},
+ {id:'lifestyle',name:'Life Style Sports',url:lifestyleStorefront,adapter:'lifestyle',collections:[],sizeSystem:'unknown'},
  {id:'sportsdirect',name:'Sports Direct',url:'https://ie.sportsdirect.com',adapter:'catalogue',collections:[],sizeSystem:'unknown'},
 ];
 export interface Product { id:number; title:string; vendor:string; tags:string[]|string; product_type:string; handle:string; options:{name:string;position:number}[]; images:{src:string}[]; variants:{id:number;price:string;compare_at_price:string|null;available:boolean;option1:string|null;option2:string|null;option3:string|null;featured_image?:{src:string}|null}[]; }

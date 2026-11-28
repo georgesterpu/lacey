@@ -1,10 +1,11 @@
 import type {Offer} from './types';
 import {retailerPage, RetailerRequestError} from './retailer-http';
+export const lifestyleStorefront = 'https://www.lifestylesports.com/ie/';
 const decode=(s:string)=>s.replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&');
 const amount=(s:string)=>/^\d+\.\d{2}$/.test(s)&&Number(s)>0&&Number(s)<=1500?Math.round(Number(s)*100):null;
 export function lifestyleLink(url:string){
  const u=new URL(url);
- if(u.origin!=='https://www.lifestylesports.com'||u.username||u.password||u.hash||!/^\/ie\/(?:[a-z0-9-]+\.html|variation|c\/(?:mens|womens|kids)\/running-shoes\/)$/.test(u.pathname))throw new Error('Unapproved Lifestyle URL');
+ if(u.origin!==new URL(lifestyleStorefront).origin||u.username||u.password||u.hash||!/^\/ie\/(?:[a-z0-9-]+\.html|variation|c\/(?:mens|womens|kids)\/running-shoes\/)$/.test(u.pathname))throw new Error('Unapproved Lifestyle URL');
  if(u.pathname==='/ie/variation'){
   const pid=u.searchParams.get('pid'),size=pid&&u.searchParams.get(`dwvar_${pid}_LSSSize`);
   if(!pid||!/^\d{1,20}$/.test(pid)||!size||!/^\d+(?:\.5)?$/.test(size)||Number(size)<.5||Number(size)>20||u.searchParams.size!==2)throw new Error('Unapproved Lifestyle size URL');
@@ -50,7 +51,7 @@ export async function collectLifestyle(now:string){
  // These public entry pages are allowed. The retailer disallows its ?start=
  // pagination routes; do not reorder queries or use hidden endpoints to evade it.
  for(const department of ['mens','womens','kids'])
-  for(const link of lifestyleListing(await page(`https://www.lifestylesports.com/ie/c/${department}/running-shoes/`)))links.add(link);
+  for(const link of lifestyleListing(await page(new URL(`c/${department}/running-shoes/`, lifestyleStorefront).href)))links.add(link);
  const offers:Offer[]=[];let rejected=0;
  for(const link of links){
   if(Date.now()>deadline)throw new Error('Lifestyle collection budget exceeded; previous snapshot retained');

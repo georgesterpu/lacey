@@ -1,6 +1,6 @@
 import { retailerPage } from "../src/retailer-http";
 import { pagedRetailers } from "../src/retailer-crawl";
-import { lifestyleListing, lifestyleSizes, lifestyleVariant } from "../src/lifestyle";
+import { lifestyleListing, lifestyleSizes, lifestyleStorefront, lifestyleVariant } from "../src/lifestyle";
 import {warehouseLink,warehouseProduct} from '../src/warehouse';
 const selected=process.env.RETAILER_SOURCE??'all';
 if(!['all','warehouse','sportsdirect','misterrunning','lifestyle'].includes(selected))throw new Error('Unknown retailer diagnostic');
@@ -8,7 +8,7 @@ for (const id of ["sportsdirect", "warehouse", "misterrunning", "lifestyle"] as 
   if(selected!=='all'&&selected!==id)continue;
   try {
     if (id === "lifestyle") {
-      const entry = "https://www.lifestylesports.com/ie/c/mens/running-shoes/";
+      const entry = new URL("c/mens/running-shoes/", lifestyleStorefront).href;
       const products = lifestyleListing(await retailerPage(entry));
       if (!products[0]) throw new Error("No public sale product discovered");
       const sizes = lifestyleSizes(await retailerPage(products[0]));
