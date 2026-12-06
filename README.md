@@ -4,7 +4,9 @@
 
 <h1 align="center">Lacey</h1>
 <p align="center"><strong>Happy feet. Cheeky prices.</strong></p>
-<p align="center"><a href="https://lacey.january.ie">Meet Lacey ↗</a> · <a href="#try-it-locally">Run locally</a> · <a href="LICENSE">MIT licence</a></p>
+<p align="center"><a href="https://lacey.january.ie">Browse the archive ↗</a> · <a href="#try-it-locally">Run locally</a> · <a href="LICENSE">MIT licence</a></p>
+
+> **Discontinued on 6 December 2026.** The site is a read-only portfolio demo with a frozen catalogue. Live price checks, email alerts and production workflows have ended.
 
 A little side project for a running club with a perfectly reasonable **“just one more pair”** problem. 😊
 
@@ -14,7 +16,7 @@ No account to create. No password to remember. Two very cheerful feet.
 
 ![Lacey on desktop: smiling mascots, simple filters and running-shoe deals](docs/images/lacey-desktop.png)
 
-## A small journey
+## How the beta worked
 
 1. **Pick your size and budget.** Watch a particular model, a brand, or a type of running shoe. Men’s, women’s and kids’ shoes are included.
 2. **Confirm your email once.** Add more watches from the same verified browser without another round of confirmation.
@@ -89,7 +91,7 @@ See the [deployment guide](docs/deployment-handoff.md), [reliability notes](docs
 
 Retailers change their pages, retire products and sometimes block collection. An implemented connector doesn’t guarantee live coverage. Lacey reports that per shop and withholds offers it can’t validate. Discounts compare with the retailer’s reference price and exclude delivery; automatic coupon discovery is not implemented.
 
-This is a small, evolving project built for real people in a running club. A reliable shop suggestion, a clearer bit of wording, or a good bug report is very welcome. Open an [issue](https://github.com/georgesterpu/lacey/issues) or send a pull request. Please keep changes focused and run the relevant checks. For security issues, use [private reporting](SECURITY.md).
+The archived site shows what the running club beta looked like. The source remains available under MIT for local exploration.
 
 ## Licence
 

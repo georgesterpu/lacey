@@ -20,7 +20,8 @@
     "build:vercel": "bun scripts/build-vercel.ts",
     "db:migrate": "bun scripts/database.ts migrate",
     "db:backup": "bun scripts/database.ts backup",
-    "db:restore": "bun scripts/database.ts restore"
+    "db:restore": "bun scripts/database.ts restore",
+    "build:archive": "bun scripts/build-archive.ts"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",

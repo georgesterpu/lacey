@@ -41,7 +41,8 @@ assert.equal(
 );
 await cli("project", "inspect", "--non-interactive");
 const revision = await command(["git", "rev-parse", "HEAD"], true);
-for (const script of ["check", "test", "build:vercel"])
+const archived = (await Bun.file("vercel.json").json()).buildCommand === "bun scripts/build-archive.ts";
+for (const script of ["check", "test", archived ? "build:archive" : "build:vercel"])
   await command([process.execPath, "run", script]);
 
 // This also requires the independent browser guard on the same Git revision.
@@ -94,26 +95,39 @@ assert.ok(
     new URL(staged.url).hostname.endsWith(".vercel.app"),
   "Unexpected staged deployment",
 );
-await command([
-  process.execPath,
-  "--env-file=.env.operations.local",
-  "scripts/write-smoke.ts",
-  staged.url,
-]);
-const proxy = await protectedSite(staged.url);
+const retiredRoutes = [
+  ["GET", "/api/watchlist"], ["POST", "/api/watches"], ["POST", "/api/feedback"],
+  ["POST", "/confirm-email"], ["POST", "/api/internal/dispatch"], ["POST", "/api/internal/backup"],
+];
+async function verifyClosed(status: (method: string, path: string) => Promise<number>) {
+  for (const [method, path] of retiredRoutes) {
+    const code = await status(method, path);
+    assert.ok(code === 404 || code === 405, `Retired route ${method} ${path} returned ${code}`);
+  }
+}
+if (archived) {
+  await verifyClosed(async (method, path) => Number(await command([
+    "bunx", "--bun", "vercel@65.16.0", "curl", path, "--deployment", staged.url,
+    "--scope", scope, "--", "--silent", "--max-time", "10", "--request", method,
+    "--output", "/dev/null", "--write-out", "%{http_code}",
+  ], true)));
+} else {
+  await command([process.execPath, "--env-file=.env.operations.local", "scripts/write-smoke.ts", staged.url]);
+}
+const proxy = await protectedSite(staged.url, archived);
 try {
   assert.equal((await (await fetch(new URL('/api/health', proxy.url),{signal:AbortSignal.timeout(10000)})).json()).revision, revision, 'Staged release revision does not match');
-  await verifySite(proxy.url.origin);
+  await verifySite(proxy.url.origin, 8000, archived);
 } finally {
   proxy.stop(true);
 }
-console.log(
-  "Staged database, API and browser checks passed. Promoting this exact deployment…",
-);
+console.log("Staged readiness, catalogue and browser checks passed. Promoting this exact deployment…");
 await cli("promote", staged.url, "--yes");
 try {
   assert.equal((await (await fetch(new URL('/api/health', site),{signal:AbortSignal.timeout(10000)})).json()).revision, revision, 'Live release revision does not match');
-  await verifySite(site);
+  if (archived) await verifyClosed(async (method, path) =>
+    (await fetch(new URL(path, site), { method, signal: AbortSignal.timeout(10000), redirect: "manual" })).status);
+  await verifySite(site, 8000, archived);
   console.log(
     `Released ${revision.slice(0, 7)} to ${site}; public browser checks passed.`,
   );

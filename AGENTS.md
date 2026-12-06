@@ -2,6 +2,14 @@
 
 Use Bun for this repository's scripts, checks, builds and tests.
 
+## Retirement
+
+Production serves a build-time-only archive. Keep repository Actions disabled.
+Future archive releases must verify the frozen catalogue and browser filters,
+and prove the former alert, feedback and scheduler endpoints are absent in the
+staged and public deployments. No database or email credentials are needed.
+The active-service safeguards below document the original application.
+
 ## Production releases
 
 - Use `bun run release` from a clean, committed checkout. It requires passing
@@ -13,7 +21,7 @@ Use Bun for this repository's scripts, checks, builds and tests.
 - A release must load nonempty shoe offers, render cards/images and populate
   working filters on mobile and desktop. Do not weaken the guard to get a release
   through; investigate empty/stale data or provider failures instead.
-- A staged release must pass the operational database write probe as well as
+- An active-service staged release must pass the operational database write probe as well as
   browser checks. It writes only the fixed `ops:readiness` key, never member data.
 - Retailer collection and stock verification run in the trusted Bun GitHub
   worker; Sports Direct and Warehouse require curl there. Production delivery

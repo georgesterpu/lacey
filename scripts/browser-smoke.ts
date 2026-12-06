@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 
 // Read-only: no watch, verification, unsubscribe or feedback request is made.
-export async function verifySite(base: string, renderBudgetMs = 8000) {
+export async function verifySite(base: string, renderBudgetMs = 8000, archived = false) {
   const start = performance.now();
   const response = await fetch(new URL("/api/catalogue", base), {
     signal: AbortSignal.timeout(5000),
@@ -12,6 +12,8 @@ export async function verifySite(base: string, renderBudgetMs = 8000) {
     "Deals API must return HTTP 200 within five seconds",
   );
   const data = (await response.json()) as {
+    archived?: boolean;
+    frozenAt?: string;
     offers: {
       product_id: string;
       available: number;
@@ -49,6 +51,10 @@ export async function verifySite(base: string, renderBudgetMs = 8000) {
     undefined,
     "Public catalogue must never contain watch data",
   );
+  assert.equal(!!data.archived, archived, "Unexpected catalogue mode");
+  const observationTime = archived ? Date.parse(data.frozenAt ?? "") : Date.now();
+  assert.ok(Number.isFinite(observationTime) && observationTime <= Date.now(), "Invalid snapshot timestamp");
+  if (!archived) {
   const privateResponse = await fetch(new URL("/api/watchlist", base), {
     signal: AbortSignal.timeout(5000),
   });
@@ -59,6 +65,7 @@ export async function verifySite(base: string, renderBudgetMs = 8000) {
     0,
     "Anonymous smoke check must not see saved watches",
   );
+  }
   assert.equal(
     new Set(data.sources.map((s) => s.id)).size,
     8,
@@ -101,7 +108,7 @@ export async function verifySite(base: string, renderBudgetMs = 8000) {
   for (const offer of data.offers) {
     assert.equal(offer.available, 1, "Sold-out variants cannot be published");
     assert.ok(
-      Date.parse(offer.checked_at) >= Date.now() - 30 * 3600000,
+      Date.parse(offer.checked_at) >= observationTime - 30 * 3600000,
       "Stale shoe offer",
     );
     assert.ok(
@@ -149,6 +156,10 @@ export async function verifySite(base: string, renderBudgetMs = 8000) {
       ),
       `No shoes rendered at ${width}px; loading or broken JavaScript`,
     );
+    if (archived) {
+      assert.equal(await view.evaluate('document.querySelector("#retirement-title")?.textContent'), 'Lacey has been discontinued');
+      assert.equal(await view.evaluate('!!document.querySelector("form, [data-action=new-watch], [data-watch-offer]")'), false);
+    }
     assert.ok(
       await view.evaluate(
         '!document.querySelector("#scan-status").textContent.includes("Loading")',
@@ -233,7 +244,7 @@ export async function verifySite(base: string, renderBudgetMs = 8000) {
 
 // Protected staging deployments retain Vercel authentication. This loopback
 // bridge uses the authenticated CLI and forwards only these read-only paths.
-export async function protectedSite(deployment: string) {
+export async function protectedSite(deployment: string, archived = false) {
   const paths = new Map([
     ["/", "text/html; charset=utf-8"],
     ["/app.js", "text/javascript; charset=utf-8"],
@@ -242,6 +253,7 @@ export async function protectedSite(deployment: string) {
     ["/api/watchlist", "application/json"],
     ["/api/health", "application/json"],
   ]);
+  if (archived) paths.delete("/api/watchlist");
   const bodies = new Map<string, string>();
   // Measure the origin request itself, excluding CLI sign-in/startup overhead.
   // All bodies still come from this exact protected production deployment.
@@ -310,10 +322,11 @@ export async function protectedSite(deployment: string) {
 
 if (import.meta.main) {
   const deployment = process.env.STAGED_DEPLOYMENT;
-  const proxy = deployment ? await protectedSite(deployment) : undefined;
+  const archived = process.argv.includes("--archive");
+  const proxy = deployment ? await protectedSite(deployment, archived) : undefined;
   try {
     await verifySite(
-      proxy?.url.origin ?? process.env.APP_URL ?? "https://lacey.january.ie",
+      proxy?.url.origin ?? process.env.APP_URL ?? "https://lacey.january.ie", 8000, archived,
     );
   } finally {
     proxy?.stop(true);
